@@ -1,1 +1,18 @@
-/home/indridie/.config/kak-tree-sitter/config.toml
+[language.python]
+remove_default_highlighter = true
+
+# C#: kak-tree-sitter derives the grammar's entry symbol from the grammar name
+# (dots and dashes become underscores), so a grammar named "csharp" is looked
+# up as `tree_sitter_csharp`. tree-sitter-c-sharp actually exports
+# `tree_sitter_c_sharp`, so the default config fails to load silently.
+# Registering the same grammar under the name "c-sharp" makes the symbol match.
+[grammar.c-sharp.source.git]
+url = "https://github.com/tree-sitter/tree-sitter-c-sharp"
+pin = "5b60f99545fea00a33bbfae5be956f684c4c69e2"
+
+[grammar.c-sharp]
+compile_args = ["-c", "-fpic", "../scanner.c", "../parser.c", "-I", ".."]
+link_args = ["-shared", "-fpic", "scanner.o", "parser.o", "-o", "c-sharp.so"]
+
+[language.csharp]
+grammar = "c-sharp"
