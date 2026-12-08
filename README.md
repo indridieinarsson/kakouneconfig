@@ -8,6 +8,8 @@ features then fail with a short message.
 Do not create `autoload/` in this directory. An empty autoload directory
 shadows the system runtime.
 
+Color themes are submoduled under colors. Initialize it using git submodule update --init --recursive
+
 ## Dependencies
 
 Put these on `PATH`:
