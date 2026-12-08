@@ -39,6 +39,12 @@ plug "h-youhei/kakoune-surround" %{
 map global normal <a-8> '<a-(>'
 map global normal <a-9> '<a-)>'
 
+map global user y '<a-|>xsel --input --clipboard<ret>'
+map global user P '!xsel --output --clipboard<ret>'
+map global user p '<a-!>xsel --output --clipboard<ret>'
+map global user R '|xsel --output --clipboard<ret>'
+
+
 colorscheme modus-vivendi-tinted
 
 # Relative numbers, cursor line number, column 120 ruler.
