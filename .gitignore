@@ -14,7 +14,7 @@ plugins/
 #   git clone https://github.com/anhsirk0/kakoune-themes \
 #       ~/.local/share/kakoune-themes
 #   ln -s ~/.local/share/kakoune-themes/colors ~/.config/kak/colors
-colors
+#colors
 
 # Kakoune debug buffer dumps.
 errormsg
