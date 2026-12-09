@@ -27,12 +27,48 @@ Put these on `PATH`:
 | `git` | branch in the modeline, diff gutter, hunks, blame, project root |
 | `rg` | `:grep`, project file picker |
 | `fzf` | fuzzy pickers (`<space>f`, `<space>b`, `<space>F`) |
+| `gdb` (>= 7.12), `socat`, `perl` | kakoune-gdb debugger integration |
 | `kak-tree-sitter` + `ktsctl` | optional; syntax highlighting and tree-sitter text objects |
 | `cc` (gcc/clang) and `git` | `ktsctl` uses them to build tree-sitter grammars |
 
 ```sh
 # openSUSE, if any of these are missing
-sudo zypper install kak-lsp ripgrep git
+sudo zypper install kak-lsp ripgrep git gdb socat perl
+```
+
+The repository tracks `kakoune-gdb` as a submodule. Initialize it after
+checking out this configuration:
+
+```sh
+git submodule update --init --recursive
+```
+
+### GDB debugging
+
+The `kakoune-gdb` plugin connects Kakoune to GDB and updates the source
+location and breakpoint gutter while the program runs. Start a new session
+with `<space>dN`, or connect Kakoune to an existing GDB session with
+`<space>dC`.
+
+The debugger menu is entered with `<space>d`:
+
+| Key | Action |
+| --- | --- |
+| `n` | step over |
+| `s` | step into |
+| `f` | step out |
+| `c` | continue |
+| `r` | run |
+| `b` | toggle breakpoint at the cursor |
+| `p` | print the selected expression |
+| `t` | show the backtrace |
+| `N` | start a new GDB session |
+| `C` | connect to an existing GDB session |
+
+For Rust programs, select the wrapper before starting a session:
+
+```kak
+set global gdb_program rust-gdb
 ```
 
 ### Syntax highlighting (kak-tree-sitter)
@@ -147,7 +183,8 @@ those servers are installed.
 
 - Relative line numbers, a ruler at column 120.
 - Modeline: mode, git branch, buffer, cursor, then LSP status and
-  error/warning counts once `kak-lsp` is loaded.
+  debugger status, then LSP status and error/warning counts once `kak-lsp`
+  is loaded.
 - Git diff gutter in a work tree. Writes refresh the branch and the diff.
 - Format before write for Python, C#, Typst, and Markdown. A formatter
   failure leaves the buffer unchanged.
@@ -200,6 +237,7 @@ Insert mode keeps `<c-n>` for completion.
 | `*` / `#` | search that word forward / backward |
 | `B` | toggle git blame |
 | `L` | external `:lint` (Python: `ruff check`) |
+| `d` | debugger menu |
 | `i` | diagnostic display menu |
 | `t` | tree-sitter menu (see below) |
 | `F` | fzf mode, every picker |
