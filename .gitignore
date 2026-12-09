@@ -3,7 +3,8 @@
 # Plugins. plug.kak and fzf.kak each carry their own .git directory, so
 # committing them here would either drop their contents or require
 # submodules -- and the result would look synced while failing to load on
-# the other machine.
+# the other machine. kakoune-gdb is the exception: it is tracked as a
+# submodule because the configuration sources it directly.
 #   git clone https://github.com/andreyorst/plug.kak plugins/plug.kak
 #   then run :plug-install inside Kakoune
 plugins/

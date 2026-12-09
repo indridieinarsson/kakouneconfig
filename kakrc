@@ -31,6 +31,7 @@ source "%val{config}/treesitter.kak"
 source "%val{config}/lsp.kak"
 source "%val{config}/fzf.kak"
 source "%val{config}/plugins/kakoune-gdb/gdb.kak"
+source "%val{config}/gdb-picker.kak"
 
 plug "h-youhei/kakoune-surround" %{
     # The plugin automatically binds `ms`, `mr`, and `md` by default
@@ -66,7 +67,7 @@ map global debugger c ':gdb-continue<ret>' -docstring 'continue'
 map global debugger r ':gdb-run<ret>' -docstring 'run'
 map global debugger b ':gdb-toggle-breakpoint<ret>' -docstring 'toggle breakpoint'
 map global debugger p ':gdb-print<ret>' -docstring 'print expression'
-map global debugger t ':gdb-backtrace<ret>' -docstring 'backtrace'
+map global debugger t ':gdb-backtrace-picker<ret>' -docstring 'backtrace'
 map global debugger N ':gdb-session-new<ret>' -docstring 'new gdb session'
 map global debugger C ':gdb-session-connect<ret>' -docstring 'connect to gdb'
 

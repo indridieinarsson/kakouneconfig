@@ -65,6 +65,13 @@ The debugger menu is entered with `<space>d`:
 | `N` | start a new GDB session |
 | `C` | connect to an existing GDB session |
 
+`<space>dt` opens the backtrace in the same floating picker layout used by
+project search when running under zellij, tmux, or WezTerm: use `j`/`k` to
+move through frames, inspect the selected frame in the right-hand preview,
+press `<ret>` to select a frame, and use `q` or `<esc>` to close the picker.
+Outside those terminal multiplexers, the existing inline/info-popup fallback
+is used.
+
 For Rust programs, select the wrapper before starting a session:
 
 ```kak
