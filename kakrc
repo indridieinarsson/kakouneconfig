@@ -13,7 +13,7 @@
 #   user (<space>)
 #     l LSP menu        h hover            = format
 #     f fzf file, e open file  b fzf buffer      ,/. prev/next buffer    q close
-#     / or @ grep word  * / # search word  B git blame
+#     / grep word  @ grep typed term  * / # search word  B git blame
 #     i diagnostic display (c inline, e end-of-line, o gutter flags)
 #     L external :lint
 #

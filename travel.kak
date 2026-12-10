@@ -152,6 +152,40 @@ define-command -override grep-word -docstring 'project-search the selection, or 
     }
 }
 
+# Ask for a term and project-search it; the results open in the same picker as
+# grep-word. Under zellij the question is asked in a small floating pane where
+# the picker will appear, otherwise on this client's prompt line.
+declare-option -hidden str grep_input_client
+declare-option -hidden str grep_input_term
+
+define-command -override grep-input -docstring 'project-search a typed term' %{
+    set-option global grep_input_client %val{client}
+    try %{
+        zellij-pane --check
+        zellij-pane -n 'grep for' -x 5% -y 15% -w 38% -h 4 -- kak -c %val{session} -e "
+            rename-client grepinput
+            buffer %val{bufname}
+            grep-input-prompt
+        "
+    } catch %{
+        grep-input-prompt
+    }
+}
+
+define-command -override -hidden grep-input-prompt %{
+    prompt -on-abort grep-input-done 'grep: ' %{
+        set-option global grep_input_term %val{text}
+        evaluate-commands %sh{ [ -n "$kak_text" ] || echo "grep-input-done; fail 'empty search term'" }
+        evaluate-commands -client %opt{grep_input_client} %{ grep %opt{grep_input_term} }
+        grep-input-done
+    }
+}
+
+# Close the popup client; a no-op on an ordinary client.
+define-command -override -hidden grep-input-done %{
+    evaluate-commands %sh{ if [ "$kak_client" = grepinput ]; then echo 'quit!'; fi }
+}
+
 define-command -override project-file -docstring 'open a project file' %{
     prompt -shell-script-candidates %{
         dir=${kak_buffile:-$PWD}
@@ -238,7 +272,7 @@ map global normal <c-n> ':next-change<ret>' -docstring 'next git hunk'
 map global normal <c-p> ':prev-change<ret>' -docstring 'previous git hunk'
 
 # User mode. These do not override normal-mode *, @, <a-,>, <a-.>, or <a-w>.
-map global user l ':try %{ enter-user-mode lsp } catch %{ fail "kak-lsp is not installed" }<ret>' -docstring 'LSP mode'
+map global user l ':try %{ enter-user-mode lsp } catch %{ fail "kak-lsp is not installed" }<ret>' -docstring 'LSP menu'
 map global user h ':code-hover<ret>' -docstring 'hover'
 map global user '=' ':format-smart<ret>' -docstring 'format buffer'
 map global user e ':project-file<ret>' -docstring 'open project file'
@@ -246,7 +280,7 @@ map global user ',' ':buffer-previous<ret>' -docstring 'previous buffer'
 map global user '.' ':buffer-next<ret>' -docstring 'next buffer'
 map global user q ':delete-buffer<ret>' -docstring 'close buffer'
 map global user '/' ':grep-word<ret>' -docstring 'grep word'
-map global user '@' ':grep-word<ret>' -docstring 'grep word'
+map global user '@' ':grep-input<ret>' -docstring 'grep input'
 map global user '*' ':search-word next<ret>' -docstring 'search word forward'
 map global user '#' ':search-word prev<ret>' -docstring 'search word backward'
 map global user B ':git blame<ret>' -docstring 'toggle git blame'
@@ -404,7 +438,7 @@ define-command -override -hidden goto-picker-close -docstring 'close the picker 
 declare-option -hidden str goto_return_buffer
 hook global WinDisplay '[^*].*' %{
     evaluate-commands %sh{
-        case $kak_client in preview|picker) exit 0 ;; esac
+        case $kak_client in preview|picker|grepinput) exit 0 ;; esac
         echo 'set-option global goto_return_buffer %val{bufname}'
     }
 }
@@ -414,7 +448,7 @@ define-command -override -hidden goto-picker-arm -docstring 'open the picker onc
     hook -once -group goto-picker-arm buffer BufCloseFifo .* %{
         evaluate-commands %sh{
             for c in $kak_client_list; do
-                case $c in preview|picker) ;; *) { echo "evaluate-commands -client $c %{ try %{ zellij-pane --check; goto-picker } }"; break; } ;; esac
+                case $c in preview|picker|grepinput) ;; *) { echo "evaluate-commands -client $c %{ try %{ zellij-pane --check; goto-picker } }"; break; } ;; esac
             done
         }
     }
@@ -445,7 +479,7 @@ hook global WinSetOption "filetype=(?:%opt{goto_preview_filetypes})" %{
 # preview whenever any non-preview client shows a buffer that is not a list.
 hook global WinDisplay .* %{
     evaluate-commands %sh{
-        case $kak_client in preview|picker) exit 0 ;; esac
+        case $kak_client in preview|picker|grepinput) exit 0 ;; esac
         printf '%s' "$kak_opt_filetype" | grep -qxE "$kak_opt_goto_preview_filetypes" && exit 0
         case " $kak_client_list " in
             *" preview "*) printf 'evaluate-commands -client preview quit\n' ;;
