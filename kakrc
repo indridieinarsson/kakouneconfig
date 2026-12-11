@@ -25,6 +25,11 @@ hook global BufCreate .*\.m$ %{
     set-option buffer filetype matlab
 }
 
+# Kakoune has no KDL filetype (used by zellij); kak-tree-sitter highlights it.
+hook global BufCreate .*\.kdl$ %{
+    set-option buffer filetype kdl
+}
+
 source "%val{config}/travel.kak"
 source "%val{config}/format.kak"
 source "%val{config}/treesitter.kak"
