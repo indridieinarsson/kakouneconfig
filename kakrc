@@ -43,6 +43,22 @@ plug "h-youhei/kakoune-surround" %{
     map global user s ': surround<ret>' -docstring 'surround'
 
 }
+# Toggle line comments on the current line or all selected lines.
+# ctrl - / is common. And / is on the 7 key in icelandic
+map global normal <c-7> ':comment-line<ret>' -docstring 'toggle comment'
+
+# Comment markers for filetypes defined in this config (the built-in table misses them).
+hook global BufSetOption filetype=csharp %{
+    set-option buffer comment_line '//'
+    set-option buffer comment_block_begin '/*'
+    set-option buffer comment_block_end '*/'
+}
+hook global BufSetOption filetype=matlab %{
+    set-option buffer comment_line '%'
+    set-option buffer comment_block_begin '%{'
+    set-option buffer comment_block_end '%}'
+}
+
 map global normal <a-8> '<a-(>'
 map global normal <a-9> '<a-)>'
 
