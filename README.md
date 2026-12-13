@@ -61,9 +61,17 @@ The debugger menu is entered with `<space>d`:
 | `r` | run |
 | `b` | toggle breakpoint at the cursor |
 | `p` | print the selected expression |
+| `e` | register `export-values` for the selected expression at the latest breakpoint |
+| `w` | display the selected expression whenever execution stops |
 | `t` | show the backtrace |
 | `N` | start a new GDB session |
 | `C` | connect to an existing GDB session |
+
+After setting a breakpoint with `b`, select a GDB expression such as
+`samples` and press `e` in the debugger menu. This sends GDB's
+`commands`, `silent`, `export-values <expression>`, and `end` sequence for
+the most recently created breakpoint. The `export-values` command must already
+be available in the active GDB session.
 
 `<space>dt` opens the backtrace in the same floating picker layout used by
 project search when running under zellij, tmux, or WezTerm: use `j`/`k` to
