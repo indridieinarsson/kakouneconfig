@@ -16,6 +16,21 @@ define-command -override -hidden gdb-backtrace-picker-jump %{
     goto-picker-close
 }
 
+define-command -override gdb-export-values -docstring 'register export-values for the selected expression' %{
+    gdb-cmd commands '
+' silent '
+' export-values "%val{selection}" '
+' end
+}
+
+define-command -override gdb-plot-selected -docstring 'Plot the selected variable' %{
+    gdb-cmd plot "%val{selection}"
+}
+
+define-command -override gdb-display -docstring 'display the selected expression whenever execution stops' %{
+    gdb-cmd display "%val{selection}"
+}
+
 # kakoune-gdb fills *gdb-backtrace* asynchronously in its tools client. Wait
 # for the FIFO to close, then open that buffer from the original editing
 # client, where zellij/tmux/WezTerm picker detection has the right environment.

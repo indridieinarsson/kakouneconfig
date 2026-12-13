@@ -38,6 +38,15 @@ source "%val{config}/fzf.kak"
 source "%val{config}/plugins/kakoune-gdb/gdb.kak"
 source "%val{config}/gdb-picker.kak"
 
+hook global BufCreate .*\.gdb$ %{
+    set-option buffer filetype sh
+}
+
+hook global WinSetOption filetype=gdb %{
+    addhl window/gdb regex '^#.*$' comment
+    addhl window/gdb regex '\b(break|commands|silent|end|run|continue|display|source|set)\b' keyword
+}
+
 plug "h-youhei/kakoune-surround" %{
     # The plugin automatically binds `ms`, `mr`, and `md` by default
     map global user s ': surround<ret>' -docstring 'surround'
@@ -81,6 +90,11 @@ set-option global modelinefmt '{{mode_info}} %opt{modeline_git} %val{bufname} %v
 
 declare-user-mode debugger
 map global user d ':enter-user-mode debugger<ret>' -docstring 'debugger menu'
+map global normal <a-d> ':enter-user-mode debugger<ret>' -docstring 'debugger menu'
+map global normal <F5> ':gdb-continue-or-run<ret>' -docstring 'continue or run'
+map global normal <F9> ':gdb-toggle-breakpoint<ret>' -docstring 'toggle breakpoint'
+map global normal <F10> ':gdb-next<ret>' -docstring 'step over'
+map global normal <F11> ':gdb-step<ret>' -docstring 'step into'
 map global debugger n ':gdb-next<ret>' -docstring 'step over'
 map global debugger s ':gdb-step<ret>' -docstring 'step into'
 map global debugger f ':gdb-finish<ret>' -docstring 'step out'
@@ -88,6 +102,8 @@ map global debugger c ':gdb-continue<ret>' -docstring 'continue'
 map global debugger r ':gdb-run<ret>' -docstring 'run'
 map global debugger b ':gdb-toggle-breakpoint<ret>' -docstring 'toggle breakpoint'
 map global debugger p ':gdb-print<ret>' -docstring 'print expression'
+map global debugger e ':gdb-export-values<ret>' -docstring 'export selected expression at breakpoint'
+map global debugger w ':gdb-display<ret>' -docstring 'display selected expression'
 map global debugger t ':gdb-backtrace-picker<ret>' -docstring 'backtrace'
 map global debugger N ':gdb-session-new<ret>' -docstring 'new gdb session'
 map global debugger C ':gdb-session-connect<ret>' -docstring 'connect to gdb'
