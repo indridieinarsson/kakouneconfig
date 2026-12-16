@@ -55,6 +55,8 @@ plug "h-youhei/kakoune-surround" %{
 # Toggle line comments on the current line or all selected lines.
 # ctrl - / is common. And / is on the 7 key in icelandic
 map global normal <c-7> ':comment-line<ret>' -docstring 'toggle comment'
+map global normal '#' ':comment-line<ret>' -docstring 'toggle comment'
+map global user c ':comment-line<ret>' -docstring 'toggle comment'
 
 # Comment markers for filetypes defined in this config (the built-in table misses them).
 hook global BufSetOption filetype=csharp %{
@@ -105,6 +107,8 @@ map global debugger p ':gdb-print<ret>' -docstring 'print expression'
 map global debugger e ':gdb-export-values<ret>' -docstring 'export selected expression at breakpoint'
 map global debugger w ':gdb-display<ret>' -docstring 'display selected expression'
 map global debugger t ':gdb-backtrace-picker<ret>' -docstring 'backtrace'
+map global debugger u ':gdb-frame-up<ret>' -docstring 'frame up'
+map global debugger d ':gdb-frame-down<ret>' -docstring 'frame down'
 map global debugger N ':gdb-session-new<ret>' -docstring 'new gdb session'
 map global debugger C ':gdb-session-connect<ret>' -docstring 'connect to gdb'
 

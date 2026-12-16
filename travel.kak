@@ -63,7 +63,9 @@ define-command -override -hidden symbol-picker-open %{
 }
 
 define-command -override -hidden -params 1 symbol-picker-jump %{
-    try %{ buffer %opt{symbol_picker_buffer} }
+    try %{ buffer %opt{symbol_picker_buffer} } catch %{
+        fail "symbol picker: %opt{symbol_picker_buffer} was closed"
+    }
     execute-keys <c-s>
     select "%arg{1},%arg{1}"
 }
@@ -247,7 +249,8 @@ map global user '.' ':buffer-next<ret>' -docstring 'next buffer'
 map global user q ':delete-buffer<ret>' -docstring 'close buffer'
 map global user '/' ':grep-word<ret>' -docstring 'grep word'
 map global user '@' ':grep-word<ret>' -docstring 'grep word'
-map global user '*' ':search-word next<ret>' -docstring 'search word forward'
+# map global user '*' ':search-word next<ret>' -docstring 'search word forward'
+map global user '*' '<a-i>w*' -docstring 'search word forward'
 map global user '#' ':search-word prev<ret>' -docstring 'search word backward'
 map global user B ':git blame<ret>' -docstring 'toggle git blame'
 map global user L ':lint-buffer<ret>' -docstring 'external lint'
