@@ -379,6 +379,9 @@ define-command -override -hidden goto-preview-enable -docstring 'preview list en
 # left (a Kakoune client named "picker") and the preview on the right (the
 # "preview" client that goto-preview drives). Jumps still land in this client.
 define-command -override -hidden goto-picker -docstring 'show the location list in a zellij popup' %{
+    # A picker left over from an earlier list would keep the "picker" name, so
+    # the new pane could not rename itself and would come up half configured.
+    try %{ evaluate-commands -client picker goto-picker-close }
     zellij-pane -n picker -x 5% -y 15% -w 38% -h 70% -- kak -c %val{session} -e "
         rename-client picker
         buffer %val{bufname}
@@ -393,8 +396,27 @@ define-command -override -hidden goto-picker-setup -docstring 'configure the pic
     goto-preview-enable
     map window normal q ': goto-picker-close<ret>' -docstring 'close picker'
     map window normal <esc> ': goto-picker-close<ret>' -docstring 'close picker'
-    # Entering a result jumps (the list's own hook); then the popup is done.
-    hook window NormalKey <ret> %{ set-option window goto_preview_paused true; hook -once window NormalIdle .* goto-picker-close }
+    # The jump lands in the jumpclient's pane, which is revealed when the popups
+    # close; zellij-focus would only cycle through the floating panes instead.
+    alias window focus nop
+    # Entering a result jumps, then the popup is done. A NormalKey hook cannot
+    # see this <ret>: kak-lsp maps it, so the hook would only get the ':' of the
+    # mapping. The *gdb-backtrace* list keeps its own buffer mapping.
+    evaluate-commands %sh{
+        printf '%s' "$kak_opt_filetype" | grep -qxE "$kak_opt_goto_preview_filetypes" &&
+            echo "map window normal <ret> ': goto-picker-jump<ret>'"
+    }
+}
+
+define-command -override -hidden goto-picker-jump -docstring 'jump to the entry under the cursor and close the picker' %{
+    # The jump commands swallow their own errors, so check for a location here.
+    try %{ execute-keys -draft x <a-k> %{^\h*[^:\n]+:\d+} <ret> } catch %{ fail 'not a location' }
+    set-option window goto_preview_paused true
+    try %{ jump } catch %{
+        set-option window goto_preview_paused false
+        fail %val{error}
+    }
+    goto-picker-close
 }
 
 define-command -override -hidden goto-picker-close -docstring 'close the picker and its preview' %{
@@ -431,6 +453,8 @@ hook global WinSetOption "filetype=(?:%opt{goto_preview_filetypes})" %{
     # Under zellij, use the picker instead of navigating the list buffer;
     # zellij-pane --check fails otherwise, falling back to the in-buffer preview.
     try %{
+        # The picker client shows the list too: it must not open a picker of its own.
+        evaluate-commands %sh{ case $kak_client in preview|picker) echo fail ;; esac }
         zellij-pane --check
         # *grep* fills asynchronously from a fifo; other lists are ready once idle.
         try %{
