@@ -436,13 +436,27 @@ hook global WinDisplay '[^*].*' %{
 
 define-command -override -hidden goto-picker-arm -docstring 'open the picker once the grep fifo is complete' %{
     remove-hooks buffer goto-picker-arm
-    hook -once -group goto-picker-arm buffer BufCloseFifo .* %{
-        evaluate-commands %sh{
-            for c in $kak_client_list; do
-                case $c in preview|picker) ;; *) { echo "evaluate-commands -client $c %{ try %{ zellij-pane --check; goto-picker } }"; break; } ;; esac
-            done
-        }
+    hook -once -group goto-picker-arm buffer BufCloseFifo .* %{ goto-picker-for %val{bufname} }
+}
+
+# Open the picker from the client that shows list buffer $1. That is the client
+# the search ran in, not just the first one in the list: with several clients
+# the picker would otherwise show whatever file that other client is on.
+define-command -override -hidden -params 1 goto-picker-for -docstring 'open the picker from the client showing the given list' %{
+    evaluate-commands %sh{
+        chain=nop
+        for c in $kak_client_list; do
+            case $c in preview|picker) continue ;; esac
+            chain="try %{ evaluate-commands -client $c goto-picker-if-showing %arg{1} } catch %{ $chain }"
+        done
+        printf '%s\n' "$chain"
     }
+}
+
+define-command -override -hidden -params 1 goto-picker-if-showing %{
+    evaluate-commands %sh{ [ "$kak_bufname" = "$1" ] || echo "fail 'not showing the list'" }
+    zellij-pane --check
+    goto-picker
 }
 
 # Re-running grep reuses the buffer without changing its filetype, so arm again here.
